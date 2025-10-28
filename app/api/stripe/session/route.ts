@@ -13,7 +13,6 @@ export async function GET(req: NextRequest) {
   try {
     const stripe = new Stripe(key);
     const session = await stripe.checkout.sessions.retrieve(id, { expand: ["customer"] });
-
     return NextResponse.json({
       id: session.id,
       plan: session.metadata?.plan || null,
