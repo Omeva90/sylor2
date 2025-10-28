@@ -1,6 +1,6 @@
 // lib/pricing.ts
 export const PRICES = {
-    starter: "prod_TJgplWZ9KPGuvY",
-    pro: "prod_TJgp5PFopMUBwK"
+    starter: "price_1SN3ReHBRIMb0ChwEPz1g2w5",
+    pro: "price_1SN3RrHBRIMb0ChwjSIbQaYn"
   };
   
