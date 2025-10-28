@@ -1,11 +1,11 @@
 import NextAuth from "next-auth";
-import { authConfig } from "../../../../lib/auth";
+import { authConfig } from "@/lib/auth";
 
-// App Router expects HTTP method exports, not a default export
-const handler = NextAuth(authConfig);
 
-export const GET = handler;
-export const POST = handler;
+const { handlers } = NextAuth(authConfig);
 
-export const runtime = "nodejs"; // ensure Node runtime
-export const dynamic = "force-dynamic"; // avoid caching on auth endpoints
+export const GET = handlers.GET;
+export const POST = handlers.POST;
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
