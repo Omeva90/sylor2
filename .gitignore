@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+echo service-account.json>> .gitignore
+echo .env>> .gitignore
+echo .env.local>> .gitignore
+echo node_modules>> .gitignore
+echo .next>> .gitignore
