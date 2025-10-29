@@ -1,59 +1,35 @@
+// Server-only Firebase Admin singleton for Next.js (Node runtime)
+// Do NOT import this from client components.
+
 import * as admin from "firebase-admin";
 
-let app: admin.app.App;
-
-function loadServiceAccount(): {
-  project_id: string;
-  client_email: string;
-  private_key: string;
-} {
-  const b64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-
-  if (!b64 && !raw) {
-    throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_BASE64 or FIREBASE_SERVICE_ACCOUNT_KEY");
-  }
-
-  let jsonStr: string;
-  if (b64) {
-    jsonStr = Buffer.from(b64, "base64").toString("utf8");
-  } else {
-    jsonStr = raw as string;
-  }
-
-  const svc = JSON.parse(jsonStr);
-
-  // normalize private key newlines
-  if (typeof svc.private_key === "string") {
-    svc.private_key = svc.private_key.includes("\\n")
-      ? svc.private_key.replace(/\\n/g, "\n")
-      : svc.private_key;
-  }
-
-  return svc;
+declare global {
+  // Reuse across hot reloads in dev
+  // eslint-disable-next-line no-var
+  var __firebaseAdminApp: admin.app.App | undefined;
 }
 
-if (!admin.apps.length) {
-  const svc = loadServiceAccount();
+export function getAdminApp(): admin.app.App {
+  if (global.__firebaseAdminApp) return global.__firebaseAdminApp;
 
-  // (Temporary sanity logs — remove when stable)
-  console.log("[ADMIN] project_id:", svc.project_id);
-  console.log("[ADMIN] client_email:", svc.client_email);
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
 
-  process.env.GOOGLE_CLOUD_PROJECT ||= svc.project_id;
-  process.env.FIREBASE_PROJECT_ID ||= svc.project_id;
+  if (!projectId || !clientEmail || !privateKey) {
+    throw new Error(
+      "Missing Firebase Admin env vars: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY"
+    );
+  }
 
-  app = admin.initializeApp({
-    credential: admin.credential.cert({
-      projectId: svc.project_id,
-      clientEmail: svc.client_email,
-      privateKey: svc.private_key,
-    }),
-    projectId: svc.project_id,
+  global.__firebaseAdminApp = admin.initializeApp({
+    credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
   });
-} else {
-  app = admin.app();
+
+  return global.__firebaseAdminApp;
 }
 
-export const adminDb = admin.firestore(app);
-export const adminAuth = admin.auth(app);
+// Optional helper if you prefer grabbing Firestore directly
+export function adminDb() {
+  return getAdminApp().firestore();
+}
