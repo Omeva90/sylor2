@@ -1,15 +1,42 @@
-// lib/firebaseAdmin.ts
 import * as admin from "firebase-admin";
 
 let app: admin.app.App;
 
-if (!admin.apps.length) {
+function loadServiceAccount(): {
+  project_id: string;
+  client_email: string;
+  private_key: string;
+} {
+  const b64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-  if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT_KEY missing");
 
-  const svc = JSON.parse(raw);
+  if (!b64 && !raw) {
+    throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_BASE64 or FIREBASE_SERVICE_ACCOUNT_KEY");
+  }
 
-  // Optional sanity logs (remove after it works)
+  let jsonStr: string;
+  if (b64) {
+    jsonStr = Buffer.from(b64, "base64").toString("utf8");
+  } else {
+    jsonStr = raw as string;
+  }
+
+  const svc = JSON.parse(jsonStr);
+
+  // normalize private key newlines
+  if (typeof svc.private_key === "string") {
+    svc.private_key = svc.private_key.includes("\\n")
+      ? svc.private_key.replace(/\\n/g, "\n")
+      : svc.private_key;
+  }
+
+  return svc;
+}
+
+if (!admin.apps.length) {
+  const svc = loadServiceAccount();
+
+  // (Temporary sanity logs — remove when stable)
   console.log("[ADMIN] project_id:", svc.project_id);
   console.log("[ADMIN] client_email:", svc.client_email);
 
@@ -20,8 +47,7 @@ if (!admin.apps.length) {
     credential: admin.credential.cert({
       projectId: svc.project_id,
       clientEmail: svc.client_email,
-      // IMPORTANT: convert escaped newlines into real ones
-      privateKey: (svc.private_key as string).replace(/\\n/g, "\n"),
+      privateKey: svc.private_key,
     }),
     projectId: svc.project_id,
   });
