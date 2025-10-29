@@ -1,10 +1,8 @@
-// Server-only Firebase Admin singleton for Next.js (Node runtime)
-// Do NOT import this from client components.
-
+// lib/firebaseAdmin.ts
 import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 
 declare global {
-  // Reuse across hot reloads in dev
   // eslint-disable-next-line no-var
   var __firebaseAdminApp: admin.app.App | undefined;
 }
@@ -29,7 +27,5 @@ export function getAdminApp(): admin.app.App {
   return global.__firebaseAdminApp;
 }
 
-// Optional helper if you prefer grabbing Firestore directly
-export function adminDb() {
-  return getAdminApp().firestore();
-}
+// ✅ Firestore INSTANCE (not a function)
+export const adminDb = getFirestore(getAdminApp());
