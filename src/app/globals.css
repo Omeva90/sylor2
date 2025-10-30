@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
+/* ===== Exact old-dashboard look ===== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b0f14;                 /* page bg */
+  --fg: #e7e9ee;                 /* text */
+  --panel: rgba(255,255,255,.045);/* card glass */
+  --panel-well: rgba(255,255,255,.028);
+  --border: rgba(255,255,255,.06);
+  --row: rgba(0,0,0,.22);
+  --muted: #9aa3af;
+  --muted2: #6b7280;
+
+  --radius-card: 18px;           /* cards */
+  --radius-pill: 12px;           /* list rows */
+  --container: 1160px;           /* content width */
+  --pad-x: 24px;                 /* page gutter */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Page container (matches deploy spacing) */
+.dashboard-wrap {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Glassy panels */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 10px 28px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.04);
+}
+.card-lg { border-radius: calc(var(--radius-card) + 4px); }
+
+/* Head/sub text */
+.text-muted  { color: var(--muted); }
+.text-muted2 { color: var(--muted2); }
+
+/* Inner well in Performance */
+.card-well {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035) 0%, rgba(0,0,0,.28) 100%),
+    var(--panel-well);
+  border: 1px solid rgba(255,255,255,.065);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* List/rows look */
+.panel-row {
+  background: var(--row);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+/* Section header spacing to match screenshot */
+.section-title {
+  letter-spacing: -0.01em;
+}
+
+/* Tighten card header divider color */
+.card-divider {
+  border-color: rgba(255,255,255,.06) !important;
 }
